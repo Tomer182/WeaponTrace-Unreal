@@ -21,7 +21,7 @@ struct FWeaponHitResult
 	FHitResult HitResult;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	FVector Velocity;	
+	FVector Velocity = FVector::ZeroVector;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FWeaponTraceHitDelegate, const FWeaponHitResult&, InHitResult);

@@ -35,11 +35,21 @@ void UWeaponTraceComponent::SetOwnerActor_Implementation(AActor* InOwnerActor)
 
 bool UWeaponTraceComponent::SetSwingActive_Implementation(bool bInSwingActive)
 {
+	if (bInSwingActive && bRequireAuthority && (!OwnerActor || !OwnerActor->HasAuthority()))
+	{
+		return false;
+	}
+
 	bIsSwingActive = bInSwingActive;
 
 	if (bIsSwingActive && bNativeTraceEnabled)
 	{
+		HitActorsThisSwing.Reset();
 		PreviousTracePoints = GetWeaponTracePoints();
+	}
+	else if (!bIsSwingActive)
+	{
+		PreviousTracePoints.Reset();
 	}
 
 	SetComponentTickEnabled(bInSwingActive);
@@ -79,8 +89,19 @@ void UWeaponTraceComponent::BeginPlay()
 
 void UWeaponTraceComponent::Trace_Implementation()
 {
+	if (bRequireAuthority && (!OwnerActor || !OwnerActor->HasAuthority()))
+	{
+		SetComponentTickEnabled(false);
+		return;
+	}
+
 	// GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Trace Called"));
 	TArray<FVector> TracePoints = GetWeaponTracePoints();
+	if (TracePoints.Num() < 2 || PreviousTracePoints.Num() != TracePoints.Num())
+	{
+		PreviousTracePoints = TracePoints;
+		return;
+	}
 
 	// GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Trace Points Count: ") + FString::FromInt(TracePoints.Num()));
 
@@ -121,6 +142,14 @@ void UWeaponTraceComponent::Trace_Implementation()
 
 	if (NearestHitResult.HitResult.GetActor())
 	{
+		AActor* HitActor = NearestHitResult.HitResult.GetActor();
+		if (HitActorsThisSwing.Contains(HitActor))
+		{
+			PreviousTracePoints = TracePoints;
+			return;
+		}
+
+		HitActorsThisSwing.Add(HitActor);
 		SetComponentTickEnabled(false);
 		
 		if (WeaponTraceHitDelegate.IsBound())

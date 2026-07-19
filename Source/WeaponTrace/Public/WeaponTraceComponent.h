@@ -19,7 +19,7 @@ public:
 	FWeaponTraceHitDelegate WeaponTraceHitDelegate;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="WeaponTrace")
-	AActor* OwnerActor;
+	AActor* OwnerActor = nullptr;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="WeaponTrace")
 	bool bRegisterOwnerOnBeginPlay = true;
@@ -33,9 +33,11 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="WeaponTrace")
 	float TraceDebugDuration = 5;
 
-	//temp disable for now
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "WeaponTrace")
-	float bNativeTraceEnabled = false;
+	bool bNativeTraceEnabled = false;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "WeaponTrace|Security")
+	bool bRequireAuthority = true;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="WeaponTrace")
 	float TraceSpacing = 10.0f;
@@ -63,16 +65,18 @@ public:
 protected:
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="WeaponTrace")
-	USceneComponent* WeaponBaseSceneComponent;
+	USceneComponent* WeaponBaseSceneComponent = nullptr;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="WeaponTrace")
-	USceneComponent* WeaponTipSceneComponent;
+	USceneComponent* WeaponTipSceneComponent = nullptr;
 
 	UPROPERTY(BlueprintReadWrite)
 	TArray<AActor*> ActorsToIgnore;
 
 	UPROPERTY(BlueprintReadWrite)
-	bool bIsSwingActive;
+	bool bIsSwingActive = false;
+
+	TSet<TWeakObjectPtr<AActor>> HitActorsThisSwing;
 
 	virtual void BeginPlay() override;
 
